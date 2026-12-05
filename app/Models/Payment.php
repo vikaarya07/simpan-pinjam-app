@@ -4,7 +4,8 @@ namespace App\Models;
 
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
-use App\Models\CustomerNotification;
+use App\Models\Notification;
+use App\Models\User;
 use App\Traits\HasIndonesianDate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -20,6 +21,7 @@ class Payment extends Model
     use HasIndonesianDate;
 
     protected $fillable = [
+        'user_id',
         'loan_id',
         'meeting_id',
         'amount',
@@ -53,7 +55,12 @@ class Payment extends Model
 
     public function notifications(): HasMany
     {
-        return $this->hasMany(CustomerNotification::class);
+        return $this->hasMany(Notification::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     // Date Helper

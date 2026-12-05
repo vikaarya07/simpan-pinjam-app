@@ -28,7 +28,7 @@
             {{-- Header --}}
             <header class="relative flex items-center justify-between px-7 pt-7">
 
-                <a href="{{ route('overview') }}" wire:navigate class="flex items-center gap-3">
+                <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center gap-3">
 
                     <span
                         class="p-1 flex size-10 items-center justify-center

@@ -8,25 +8,36 @@
 
 <body class="min-h-screen bg-slate-100! text-slate-600! dark:bg-slate-950!">
 
+
+    @php
+        $role = auth()->user()->role;
+
+        $isAdmin = $role === \App\Enums\UserRole::Admin;
+        $isSupervisor = $role === \App\Enums\UserRole::Supervisor;
+        $isOfficer = $role === \App\Enums\UserRole::Officer;
+
+        $canManageMeetingsAndMembers = $isAdmin || $isSupervisor;
+    @endphp
+
+
     {{-- SIDEBAR --}}
     <flux:sidebar sticky persist="false" collapsible class="bg-white text-slate-600! dark:bg-slate-950">
 
         {{-- Header --}}
         <flux:sidebar.header class="mb-2">
 
-            <x-app-logo :sidebar="true" href="{{ route('overview') }}" wire:navigate />
+            <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
 
             <flux:sidebar.collapse
                 class="in-data-flux-sidebar-on-desktop:not-in-data-flux-sidebar-collapsed-desktop:-mr-2" />
 
         </flux:sidebar.header>
 
-        {{-- OVERVIEW --}}
+        {{-- Dashboard --}}
         <flux:sidebar.nav>
 
-            {{-- Overview --}}
-            <flux:sidebar.item icon="squares-2x2" :href="route('overview')" :current="request()->routeIs('overview')"
-                wire:navigate
+            {{-- Dashboard --}}
+            <flux:sidebar.item icon="squares-2x2" :href="route('dashboard')" wire:navigate
                 class="
                     text-slate-600!
                     hover:bg-emerald-400!
@@ -41,26 +52,26 @@
                     dark:data-current:hover:bg-emerald-400!
                     dark:data-current:hover:text-emerald-50!
                 ">
-                {{ __('app.sidebar.overview') }}
+                {{ __('app.sidebar.dashboard') }}
             </flux:sidebar.item>
 
         </flux:sidebar.nav>
 
         {{-- MEETING --}}
-        <flux:sidebar.nav class="mt-4">
+        @if ($canManageMeetingsAndMembers)
+            <flux:sidebar.nav class="mt-4">
 
-            {{-- Section Label --}}
-            <div
-                class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider
+                {{-- Section Label --}}
+                <div
+                    class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider
                        text-slate-400 dark:text-slate-500
                        in-data-flux-sidebar-collapsed-desktop:hidden">
-                {{ __('app.sidebar.sections.meeting') }}
-            </div>
+                    {{ __('app.sidebar.sections.meeting') }}
+                </div>
 
-            {{-- Meeting --}}
-            <flux:sidebar.item icon="calendar-days" :href="route('meeting.index')"
-                :current="request()->routeIs('meeting.*')" wire:navigate
-                class="
+                {{-- Meeting --}}
+                <flux:sidebar.item icon="calendar-days" :href="route('meeting')" wire:navigate
+                    class="
                     text-slate-600!
                     hover:bg-emerald-400!
                     hover:text-emerald-50!
@@ -73,15 +84,22 @@
                     dark:data-current:text-emerald-50!
                     dark:data-current:hover:bg-emerald-400!
                     dark:data-current:hover:text-emerald-50!
-                ">
-                {{ __('app.sidebar.meeting') }}
+                    ">
+                    {{ __('app.sidebar.meeting') }}
 
-                <flux:badge size="sm" color="pink" variant="solid" class="shrink-0 px-1.5! py-0.5!">
-                    {{ __('app.sidebar.admin') }}
-                </flux:badge>
-            </flux:sidebar.item>
+                    @if ($isAdmin)
+                        <flux:badge size="sm" color="pink" variant="solid" class="shrink-0 px-1.5! py-0.5!">
+                            {{ __('Admin') }}
+                        </flux:badge>
+                    @elseif ($isSupervisor)
+                        <flux:badge size="sm" color="pink" variant="solid" class="shrink-0 px-1.5! py-0.5!">
+                            {{ __('Pengawas') }}
+                        </flux:badge>
+                    @endif
+                </flux:sidebar.item>
 
-        </flux:sidebar.nav>
+            </flux:sidebar.nav>
+        @endif
 
         {{-- DATA MASTER --}}
         <flux:sidebar.nav class="mt-4">
@@ -95,28 +113,33 @@
             </div>
 
             {{-- Data Anggota --}}
-            <flux:sidebar.item icon="users" :href="route('member.index')"
-                :current="request()->routeIs('member.index')" wire:navigate
-                class="
-                    text-slate-600!
-                    hover:bg-emerald-400!
-                    hover:text-emerald-50!
-                    data-current:bg-emerald-400!
-                    data-current:text-emerald-50!
-                    dark:text-slate-600!
-                    dark:hover:bg-emerald-400!
-                    dark:hover:text-emerald-50!
-                    dark:data-current:bg-emerald-400!
-                    dark:data-current:text-emerald-50!
-                    dark:data-current:hover:bg-emerald-400!
-                    dark:data-current:hover:text-emerald-50!
-                ">
-                {{ __('app.sidebar.members') }}
+            @if ($canManageMeetingsAndMembers)
+                <flux:sidebar.item icon="users" :href="route('member')" wire:navigate
+                    class="
+                        text-slate-600!
+                        hover:bg-emerald-400!
+                        hover:text-emerald-50!
+                        data-current:bg-emerald-400!
+                        data-current:text-emerald-50!
+                        dark:text-slate-600!
+                        dark:hover:bg-emerald-400!
+                        dark:hover:text-emerald-50!
+                        dark:data-current:bg-emerald-400!
+                        dark:data-current:text-emerald-50!
+                    ">
+                    {{ __('app.sidebar.members') }}
 
-                <flux:badge size="sm" color="pink" variant="solid" class="shrink-0 px-1.5! py-0.5!">
-                    {{ __('app.sidebar.admin') }}
-                </flux:badge>
-            </flux:sidebar.item>
+                    @if ($isAdmin)
+                        <flux:badge size="sm" color="pink" variant="solid" class="shrink-0 px-1.5! py-0.5!">
+                            {{ __('Admin') }}
+                        </flux:badge>
+                    @elseif ($isSupervisor)
+                        <flux:badge size="sm" color="pink" variant="solid" class="shrink-0 px-1.5! py-0.5!">
+                            {{ __('Pengawas') }}
+                        </flux:badge>
+                    @endif
+                </flux:sidebar.item>
+            @endif
 
             {{-- Data Nasabah --}}
             <flux:sidebar.item icon="user-group" :href="route('customer.index')"
@@ -152,8 +175,7 @@
             </div>
 
             {{-- Simpanan --}}
-            <flux:sidebar.item icon="wallet" :href="route('saving.index')"
-                :current="request()->routeIs('saving.index')" wire:navigate
+            <flux:sidebar.item icon="wallet" :href="route('saving')" wire:navigate
                 class="
                     text-slate-600!
                     hover:bg-emerald-400!
@@ -172,8 +194,7 @@
             </flux:sidebar.item>
 
             {{-- Pinjaman --}}
-            <flux:sidebar.item icon="banknotes" :href="route('loan.index')"
-                :current="request()->routeIs('loan.index')" wire:navigate
+            <flux:sidebar.item icon="banknotes" :href="route('loan')" wire:navigate
                 class="
                     text-slate-600!
                     hover:bg-emerald-400!
@@ -225,8 +246,7 @@
             </div>
 
             {{-- Laporan Bulanan --}}
-            <flux:sidebar.item icon="chart-bar" :href="route('report.monthly')"
-                :current="request()->routeIs('report.monthly*')" wire:navigate
+            <flux:sidebar.item icon="chart-bar" :href="route('report.monthly')" wire:navigate
                 class="
                     text-slate-600!
                     hover:bg-emerald-400!
@@ -245,8 +265,7 @@
             </flux:sidebar.item>
 
             {{-- Laporan Nasabah --}}
-            <flux:sidebar.item icon="document-chart-bar" :href="route('report.customer')"
-                :current="request()->routeIs('report.customer*')" wire:navigate
+            <flux:sidebar.item icon="document-chart-bar" :href="route('report.customer')" wire:navigate
                 class="
                     text-slate-600!
                     hover:bg-emerald-400!

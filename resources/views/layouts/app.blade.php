@@ -1,5 +1,5 @@
 <x-layouts::app.sidebar :title="$title ?? null">
-    <flux:main class="p-5!">
+    <flux:main>
         {{ $slot }}
     </flux:main>
 </x-layouts::app.sidebar>

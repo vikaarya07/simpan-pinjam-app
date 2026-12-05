@@ -40,6 +40,10 @@
                     {{ auth()->user()->name }}
                 </div>
 
+                <flux:badge size="sm" :color="auth()->user()->role->color()">
+                    {{ auth()->user()->role->label() }}
+                </flux:badge>
+
                 <div class="truncate text-xs text-slate-500 dark:text-slate-400">
                     {{ auth()->user()->email }}
                 </div>
@@ -51,7 +55,7 @@
 
         <flux:menu.radio.group>
 
-            <livewire:language-switcher />
+            <livewire:pages.language />
 
             <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate
                 class="rounded-lg

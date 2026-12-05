@@ -3,14 +3,14 @@
 namespace App\Services;
 
 use App\Enums\NotificationType;
-use App\Models\CustomerNotification;
+use App\Models\Notification;
 use App\Models\Loan;
 use App\Models\Payment;
 
 class NotificationService
 {
-    // Loan Created 
-    public function loanCreated(Loan $loan): CustomerNotification
+    // Loan Created
+    public function loanCreated(Loan $loan): Notification
     {
         $loan->loadMissing('member');
 
@@ -72,7 +72,7 @@ class NotificationService
     }
 
     // Payment Received
-    public function paymentReceived(Payment $payment): ?CustomerNotification
+    public function paymentReceived(Payment $payment): ?Notification
     {
         $payment->loadMissing([
             'loan.member',
@@ -85,7 +85,7 @@ class NotificationService
             return null;
         }
 
-        $alreadyExists = CustomerNotification::query()
+        $alreadyExists = Notification::query()
             ->where('type', NotificationType::PaymentReceived)
             ->where('payment_id', $payment->id)
             ->exists();
@@ -154,7 +154,7 @@ class NotificationService
     }
 
     //  Payment Reminder
-    public function paymentReminder(Loan $loan, ?int $meetingId = null,): ?CustomerNotification
+    public function paymentReminder(Loan $loan, ?int $meetingId = null,): ?Notification
     {
         $loan->loadMissing('member');
 
@@ -180,7 +180,7 @@ class NotificationService
      * Satu reminder untuk satu loan
      * pada satu meeting.
      */
-        $alreadyExists = CustomerNotification::query()
+        $alreadyExists = Notification::query()
             ->where('type', NotificationType::PaymentReminder)
             ->where('loan_id', $loan->id)
             ->when(
@@ -206,7 +206,7 @@ class NotificationService
     }
 
     private function paymentReminderMessage(Loan $loan, int $nextPayment,): string
-    {  
+    {
         $member = $loan->member;
 
         return implode("\n", [
@@ -249,8 +249,8 @@ class NotificationService
         ]);
     }
 
-    // Almost Paid Off 
-    public function almostPaidOff(Loan $loan, ?int $meetingId = null,): ?CustomerNotification
+    // Almost Paid Off
+    public function almostPaidOff(Loan $loan, ?int $meetingId = null,): ?Notification
     {
         $loan->loadMissing('member');
 
@@ -275,7 +275,7 @@ class NotificationService
      * Satu notifikasi Almost Paid Off
      * untuk satu loan pada satu meeting.
      */
-        $alreadyExists = CustomerNotification::query()
+        $alreadyExists = Notification::query()
             ->where('type', NotificationType::AlmostPaidOff)
             ->where('loan_id', $loan->id)
             ->when(
@@ -346,8 +346,8 @@ class NotificationService
         return ((int) $loan->payments()->max('payment_count')) + 1;
     }
 
-    // Loan Created 
-    public function loanOverdueCreated(Loan $loan, ?int $meetingId = null,): CustomerNotification
+    // Loan Created
+    public function loanOverdueCreated(Loan $loan, ?int $meetingId = null,): Notification
     {
         $loan->loadMissing([
             'member',
@@ -415,7 +415,7 @@ class NotificationService
     }
 
     // Paid Off
-    public function paidOff(Payment $payment): ?CustomerNotification
+    public function paidOff(Payment $payment): ?Notification
     {
         $payment->loadMissing([
             'loan.member',
@@ -429,7 +429,7 @@ class NotificationService
         }
 
         //   Cegah duplicate notification.
-        $alreadyExists = CustomerNotification::query()
+        $alreadyExists = Notification::query()
             ->where('type', NotificationType::PaidOff)
             ->where('payment_id', $payment->id)
             ->exists();
@@ -498,8 +498,8 @@ class NotificationService
         ?int $loanId = null,
         ?int $paymentId = null,
         ?int $meetingId = null,
-    ): CustomerNotification {
-        return CustomerNotification::create([
+    ): Notification {
+        return Notification::create([
             'member_id' => $memberId,
             'loan_id' => $loanId,
             'payment_id' => $paymentId,
@@ -536,7 +536,7 @@ class NotificationService
     //   Generate ulang message notification untuk Preview.
     //   Menggunakan template message yang sama dengan
     //   message saat notification pertama kali dibuat.
-    public function previewMessage(CustomerNotification $notification): string
+    public function previewMessage(Notification $notification): string
     {
         $notification->loadMissing([
             'loan.member',

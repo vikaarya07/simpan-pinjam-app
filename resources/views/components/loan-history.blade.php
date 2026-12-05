@@ -269,9 +269,15 @@
 
                                     {{-- Remaining --}}
                                     <flux:table.cell>
-                                        <span class="font-medium tabular-nums whitespace-nowrap">
-                                            {{ idr($payment?->remaining_after_payment ?? '-') }}
-                                        </span>
+                                        @if ($payment)
+                                            <span class="font-medium tabular-nums whitespace-nowrap">
+                                                {{ idr($payment->remaining_after_payment) }}
+                                            </span>
+                                        @else
+                                            <span class="text-zinc-400">
+                                                -
+                                            </span>
+                                        @endif
                                     </flux:table.cell>
 
                                     {{-- Note --}}

@@ -153,7 +153,7 @@ class OverviewService
 
         return [
             'loan_count' => (clone $loanQuery)->count(),
-            'loan_amount' => (float) (clone $loanQuery)->sum('amount'),
+            'loan_amount' => (float) (clone $loanQuery)->sum('principal'),
 
             'payment_count' => (clone $paymentQuery)->count(),
             'payment_amount' => (float) (clone $paymentQuery)->sum('amount'),

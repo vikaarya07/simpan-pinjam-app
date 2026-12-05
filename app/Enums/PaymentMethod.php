@@ -12,7 +12,7 @@ enum PaymentMethod: string
     {
         return match ($this) {
             self::Cash => 'Cash',
-            self::Transfer => 'Transfer',
+            self::Transfer => 'Bank Transfer',
             self::QRIS => 'QRIS',
         };
     }

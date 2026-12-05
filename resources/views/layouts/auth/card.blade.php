@@ -22,7 +22,7 @@
                 <div class="pointer-events-none absolute -bottom-24 -left-10 size-48 rounded-full border border-white/5">
                 </div>
 
-                <a href="{{ route('overview') }}" wire:navigate class="relative inline-flex items-center gap-3">
+                <a href="{{ route('dashboard') }}" wire:navigate class="relative inline-flex items-center gap-3">
 
                     <span class="flex size-10 items-center justify-center rounded-xl bg-white text-zinc-900">
                         <x-app-logo-icon class="size-6 fill-current" />

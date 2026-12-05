@@ -12,7 +12,7 @@ return [
     ],
 
     'sidebar' => [
-        'overview' => 'Overview',
+        'dashboard' => 'Dashboard',
         'platform' => 'Platform',
 
         'sections' => [
@@ -151,7 +151,7 @@ return [
         'name' => 'Name',
         'full_name' => 'Full Name',
         'email' => 'Email',
-        'email_placeholder' => 'email@katasama.or.id',
+        'email_placeholder' => 'email@satyamuda.or.id',
         'phone' => 'Phone',
         'phone_placeholder' => '08xxxxxxxxxx',
         'age' => 'Age',
@@ -243,6 +243,8 @@ return [
         'amount' => 'Total Loan',
         'remaining' => 'Remaining',
         'status' => 'Status',
+        'creator' => 'Creator',
+
         'form_create_description' => 'Create a new loan for a customer.',
         'form_edit_description' => 'Update customer loan information.',
         'form_select' => 'Select Customer',
@@ -292,10 +294,14 @@ return [
             'name' => 'Customer',
             'payment_number' => 'Payment',
             'amount' => 'Total Loan',
-            'date' => 'Loan Date',
+            'date' => 'Installment Date',
+            'loan_date' => 'Loan Date',
+            'payment_date' => 'Installment Date',
             'method' => 'Method',
             'remaining' => 'Remaining',
             'status' => 'Status',
+            'agent' => 'Agent',
+
             'payment_amount' => 'Payment Amount',
             'note' => 'Note',
             'note_value' => 'Add a payment note...',
@@ -643,6 +649,7 @@ return [
         'information_description' => 'Update your name and account email address.',
         'name' => 'Name',
         'name_placeholder' => 'Enter your name',
+        'role' => 'Role',
         'email' => 'Email',
         'email_placeholder' => 'name@email.com',
         'email_unverified' => 'Your email address is not verified.',

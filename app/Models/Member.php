@@ -4,22 +4,21 @@ namespace App\Models;
 
 use App\Enums\Gender;
 use App\Enums\MemberStatus;
-use App\Models\CustomerNotification;
-use App\Models\Payment;
+use App\Models\Loan;
+use App\Models\Notification;
 use App\Traits\HasIndonesianDate;
-use App\Traits\HasInitials;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Member extends Model
 {
+    /** @use HasFactory<\Database\Factories\MemberFactory> */
     use HasFactory;
     use HasIndonesianDate;
-    use HasInitials;
 
 
     protected $fillable = [
@@ -56,7 +55,7 @@ class Member extends Model
 
     public function customerNotifications(): HasMany
     {
-        return $this->hasMany(CustomerNotification::class);
+        return $this->hasMany(Notification::class);
     }
 
     protected function getDateColumn(): string

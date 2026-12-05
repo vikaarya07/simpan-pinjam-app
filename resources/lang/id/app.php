@@ -164,7 +164,7 @@ return [
         'name' => 'Nama',
         'full_name' => 'Nama Lengkap',
         'email' => 'Email',
-        'email_placeholder' => 'email@katasama.or.id',
+        'email_placeholder' => 'email@satyamuda.or.id',
         'phone' => 'No. HP',
         'phone_placeholder' => '08xxxxxxxxxx',
         'age' => 'Umur',
@@ -272,6 +272,7 @@ return [
         'amount' => 'Total Pinjaman',
         'remaining' => 'Sisa',
         'status' => 'Status',
+        'creator' => 'Pembuat',
 
         'form_create_description' => 'Buat data pinjaman baru untuk nasabah.',
         'form_edit_description' => 'Perbarui informasi pinjaman nasabah.',
@@ -326,10 +327,12 @@ return [
             'name' => 'Nasabah',
             'payment_number' => 'Pembayaran',
             'amount' => 'Total Pinjaman',
-            'date' => 'Tanggal Pinjaman',
+            'loan_date' => 'Tanggal Pinjaman',
+            'payment_date' => 'Tanggal Pembayaran',
             'method' => 'Metode',
             'remaining' => 'Sisa',
             'status' => 'Status',
+            'agent' => 'Agen',
 
             'payment_amount' => 'Nominal Pembayaran',
             'note' => 'Catatan',
@@ -693,6 +696,8 @@ return [
 
         'name' => 'Nama',
         'name_placeholder' => 'Masukkan nama Anda',
+
+        'role' => 'Jabatan',
 
         'email' => 'Email',
         'email_placeholder' => 'nama@email.com',

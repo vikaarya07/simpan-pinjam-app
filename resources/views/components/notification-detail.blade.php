@@ -1,7 +1,29 @@
 @props([
     'notification' => null,
     'message' => null,
+    'phone' => null,
 ])
+
+@php
+    $whatsappPhone = preg_replace('/\D+/', '', (string) $phone);
+
+    if (str_starts_with($whatsappPhone, '0')) {
+        $whatsappPhone = '62' . substr($whatsappPhone, 1);
+    } elseif (str_starts_with($whatsappPhone, '8')) {
+        $whatsappPhone = '62' . $whatsappPhone;
+    }
+
+    $whatsappUrl = null;
+
+    if (filled($whatsappPhone) && preg_match('/^62\d{8,15}$/', $whatsappPhone) && filled($message)) {
+        $whatsappUrl =
+            'https://api.whatsapp.com/send?' .
+            http_build_query([
+                'phone' => $whatsappPhone,
+                'text' => $message,
+            ]);
+    }
+@endphp
 
 @if ($notification)
     <flux:modal wire:model="showNotificationModal" class="w-sm md:w-3xl" :dismissible="false">
@@ -157,7 +179,7 @@
                                     </div>
 
                                     <flux:text class="shrink-0 text-sm font-semibold">
-                                        Rp {{ idr($notification->payment->amount ?? 0) }}
+                                        {{ idr($notification->payment->amount ?? 0) }}
                                     </flux:text>
                                 </div>
                             @endif
@@ -230,35 +252,34 @@
 
             </div>
 
-
             {{-- FOOTER --}}
             <div
-                class="shrink-0 flex flex-col-reverse gap-2 border-t
-                border-zinc-200 pt-4 sm:flex-row sm:justify-end
-                dark:border-zinc-700">
+                class="shrink-0 flex flex-col-reverse gap-2 border-t border-zinc-200 pt-4 sm:flex-row sm:justify-end dark:border-zinc-700">
 
                 <flux:button variant="outline" wire:click="closeNotification">
                     {{ __('app.customer_report.action.close') }}
                 </flux:button>
 
                 @if (!$notification->sent_at)
-                    <flux:button variant="primary" icon="paper-airplane"
-                        wire:click="sendNotification({{ $notification->id }})" wire:loading.attr="disabled"
-                        wire:target="sendNotification({{ $notification->id }})">
 
-                        <span wire:loading.remove wire:target="sendNotification({{ $notification->id }})">
-                            {{ __('app.customer_report.notification.send') }}
-                        </span>
+                    @if ($whatsappUrl)
+                        <flux:button :href="$whatsappUrl" wire:click="markNotificationSent({{ $notification->id }})"
+                            target="_blank" rel="noopener noreferrer" variant="primary"
+                            :icon="$notification->sent_at ? 'arrow-path' : 'chat-bubble-left-right'">
+                            {{ $notification->sent_at ? 'Kirim Ulang' : 'Lanjutkan ke WhatsApp' }}
+                        </flux:button>
+                    @else
+                        <flux:button variant="subtle" disabled>
+                            Nomor atau pesan tidak tersedia
+                        </flux:button>
+                    @endif
 
-                        <span wire:loading wire:target="sendNotification({{ $notification->id }})">
-                            {{ __('app.customer_report.notification.sending') }}
-                        </span>
-
-                    </flux:button>
                 @endif
 
             </div>
 
         </div>
+
     </flux:modal>
+
 @endif

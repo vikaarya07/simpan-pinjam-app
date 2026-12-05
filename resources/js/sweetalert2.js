@@ -18,11 +18,14 @@ document.addEventListener("livewire:init", () => {
     );
 
     // Confirm Delete Universal
+
+    // Confirm Delete Universal
     Livewire.on(
         "confirm-delete",
         ({
             action,
             id,
+            params,
             title = "Yakin ingin menghapus?",
             text = "",
             confirmButtonText = "Ya, Hapus",
@@ -35,11 +38,10 @@ document.addEventListener("livewire:init", () => {
                 showCancelButton: true,
                 confirmButtonText,
                 cancelButtonText,
+                reverseButtons: true,
             }).then((result) => {
-                if (result.isConfirmed) {
-                    Livewire.dispatch(action, {
-                        id,
-                    });
+                if (result.isConfirmed && action) {
+                    Livewire.dispatch(action, params ?? { id });
                 }
             });
         },

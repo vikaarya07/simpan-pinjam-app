@@ -5,7 +5,10 @@ namespace App\Models;
 use App\Enums\LoanStatus;
 use App\Enums\LoanType;
 use App\Enums\PaymentStatus;
-use App\Models\CustomerNotification;
+use App\Models\Meeting;
+use App\Models\Member;
+use App\Models\Notification;
+use App\Models\User;
 use App\Services\SavingService;
 use App\Traits\HasIndonesianDate;
 use Carbon\Carbon;
@@ -19,10 +22,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Loan extends Model
 {
+    /** @use HasFactory<\Database\Factories\LoanFactory> */
     use HasFactory;
     use HasIndonesianDate;
 
     protected $fillable = [
+        'user_id',
         'member_id',
         'loan_number',
         'previous_loan_id',
@@ -72,6 +77,14 @@ class Loan extends Model
         return $this->hasMany(Payment::class);
     }
 
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(
+            User::class,
+            'user_id'
+        );
+    }
+
     public function previousLoan(): BelongsTo
     {
         return $this->belongsTo(
@@ -98,7 +111,7 @@ class Loan extends Model
 
     public function notifications(): HasMany
     {
-        return $this->hasMany(CustomerNotification::class);
+        return $this->hasMany(Notification::class);
     }
 
     /*
