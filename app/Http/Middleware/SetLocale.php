@@ -13,7 +13,6 @@ class SetLocale
      *
      * @param  Closure(Request): (Response)  $next
      */
-
     public function handle(Request $request, Closure $next): Response
     {
         $locale = session('locale', config('app.locale'));

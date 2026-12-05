@@ -23,10 +23,10 @@ class MemberFactory extends Factory
             : fake('id_ID')->name('female');
 
         return [
-            'npk' => 'S' . fake()->unique()->numerify('###'),
+            'npk' => 'S'.fake()->unique()->numerify('###'),
             'name' => $name,
             'email' => fake('id_ID')->unique()->safeEmail(),
-            'phone' => '08' . fake()->numerify('##########'),
+            'phone' => '08'.fake()->numerify('##########'),
             'gender' => $gender,
             'date_birth' => fake()->dateTimeBetween('-32 years', '-15 years')
                 ->format('Y-m-d'),

@@ -18,7 +18,7 @@ class PasswordChangedNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Password Berhasil Diubah - ' . config('app.name'))
+            ->subject('Password Berhasil Diubah - '.config('app.name'))
             ->view('emails.password-changed', [
                 'user' => $notifiable,
             ]);

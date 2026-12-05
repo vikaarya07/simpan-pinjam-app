@@ -4,13 +4,29 @@ namespace App\Models;
 
 use App\Enums\SavingType;
 use App\Traits\HasIndonesianDate;
+use Database\Factories\SavingFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property Carbon $transaction_date
+ * @property SavingType $type
+ * @property float $debit
+ * @property float $credit
+ * @property float $interest_percent
+ * @property float $interest_amount
+ * @property float $balance
+ * @property float $receivable
+ * @property float $amount
+ * @property string|null $description
+ */
 class Saving extends Model
 {
-    /** @use HasFactory<\Database\Factories\SavingFactory> */
+    /** @use HasFactory<SavingFactory> */
     use HasFactory;
+
     use HasIndonesianDate;
 
     protected $fillable = [
@@ -41,7 +57,12 @@ class Saving extends Model
         ];
     }
 
-    // Date Helper
+    /*
+    |--------------------------------------------------------------------------
+    | Date Helper
+    |--------------------------------------------------------------------------
+    */
+
     protected function getDateColumn(): string
     {
         return 'transaction_date';

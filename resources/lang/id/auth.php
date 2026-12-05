@@ -149,7 +149,7 @@ return [
         'invalid_token' => 'Token reset password tidak valid.',
         'expired' => 'Tautan reset password telah kedaluwarsa.',
     ],
-    
+
     // Confirm Password
     'confirm_password' => [
         'title' => 'Konfirmasi Password',

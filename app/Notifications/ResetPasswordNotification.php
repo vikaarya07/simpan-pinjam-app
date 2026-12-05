@@ -27,7 +27,7 @@ class ResetPasswordNotification extends Notification
         ], false));
 
         return (new MailMessage)
-            ->subject('Reset Password - ' . config('app.name'))
+            ->subject('Reset Password - '.config('app.name'))
             ->view('emails.reset-password', [
                 'user' => $notifiable,
                 'resetUrl' => $url,

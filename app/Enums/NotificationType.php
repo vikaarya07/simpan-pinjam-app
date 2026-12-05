@@ -31,23 +31,17 @@ enum NotificationType: string
     public function iconClass(): string
     {
         return match ($this) {
-            self::LoanCreated =>
-            'text-blue-600 dark:text-blue-400',
+            self::LoanCreated => 'text-blue-600 dark:text-blue-400',
 
-            self::PaymentReceived =>
-            'text-green-600 dark:text-green-400',
+            self::PaymentReceived => 'text-green-600 dark:text-green-400',
 
-            self::PaymentReminder =>
-            'text-amber-600 dark:text-amber-400',
+            self::PaymentReminder => 'text-amber-600 dark:text-amber-400',
 
-            self::AlmostPaidOff =>
-            'text-orange-600 dark:text-orange-400',
+            self::AlmostPaidOff => 'text-orange-600 dark:text-orange-400',
 
-            self::PaidOff =>
-            'text-emerald-600 dark:text-emerald-400',
+            self::PaidOff => 'text-emerald-600 dark:text-emerald-400',
 
-            self::LoanOverdueCreated =>
-            'text-red-600 dark:text-red-400',
+            self::LoanOverdueCreated => 'text-red-600 dark:text-red-400',
         };
     }
 

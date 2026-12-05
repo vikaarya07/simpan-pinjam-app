@@ -27,7 +27,7 @@ return new class extends Migration
             $table->date('loan_date');
             $table->enum('type', [
                 'loan',
-                'loan_overdue'
+                'loan_overdue',
             ])->default('loan');
             $table->decimal('principal', 15, 0);
             $table->decimal('interest_percent', 5, 0)->default(5);
@@ -37,7 +37,7 @@ return new class extends Migration
             $table->enum('status', [
                 'running',
                 'finish',
-                'overdue'
+                'overdue',
             ])->default('running');
             $table->bigInteger('disbursement')->default(0);
             $table->timestamps();

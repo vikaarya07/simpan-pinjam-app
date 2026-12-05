@@ -7,7 +7,6 @@ enum MemberStatus: string
     case Active = 'Active';
     case Inactive = 'Inactive';
 
-
     public function label(): string
     {
         return match ($this) {

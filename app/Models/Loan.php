@@ -5,13 +5,10 @@ namespace App\Models;
 use App\Enums\LoanStatus;
 use App\Enums\LoanType;
 use App\Enums\PaymentStatus;
-use App\Models\Meeting;
-use App\Models\Member;
-use App\Models\Notification;
-use App\Models\User;
 use App\Services\SavingService;
 use App\Traits\HasIndonesianDate;
 use Carbon\Carbon;
+use Database\Factories\LoanFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,10 +17,26 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * @property LoanType $type
+ * @property LoanStatus $status
+ * @property float $disbursement
+ * @property-read float $total_amount
+ * @property-read float $total_paid
+ * @property-read float $remaining_amount
+ * @property-read Payment|null $current_payment
+ * @property-read int $next_payment_count
+ * @property-read string $payment_progress
+ * @property-read bool $can_pay
+ * @property-read Payment|null $last_payment
+ * @property-read PaymentStatus|null $payment_status
+ * @property-read bool $has_outstanding_overdue
+ */
 class Loan extends Model
 {
-    /** @use HasFactory<\Database\Factories\LoanFactory> */
+    /** @use HasFactory<LoanFactory> */
     use HasFactory;
+
     use HasIndonesianDate;
 
     protected $fillable = [
@@ -67,48 +80,43 @@ class Loan extends Model
     |--------------------------------------------------------------------------
     */
 
+    /** @return BelongsTo<Member, $this> */
     public function member(): BelongsTo
     {
         return $this->belongsTo(Member::class);
     }
 
+    /** @return HasMany<Payment, $this> */
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function creator(): BelongsTo
     {
-        return $this->belongsTo(
-            User::class,
-            'user_id'
-        );
+        return $this->belongsTo(User::class, 'user_id');
     }
 
+    /** @return BelongsTo<Loan, $this> */
     public function previousLoan(): BelongsTo
     {
-        return $this->belongsTo(
-            self::class,
-            'previous_loan_id'
-        );
+        return $this->belongsTo(self::class, 'previous_loan_id');
     }
 
+    /** @return HasMany<Loan, $this> */
     public function nextLoans(): HasMany
     {
-        return $this->hasMany(
-            self::class,
-            'previous_loan_id'
-        );
+        return $this->hasMany(self::class, 'previous_loan_id');
     }
 
+    /** @return HasOne<Loan, $this> */
     public function overdueLoan(): HasOne
     {
-        return $this->hasOne(
-            self::class,
-            'previous_loan_id'
-        );
+        return $this->hasOne(self::class, 'previous_loan_id');
     }
 
+    /** @return HasMany<Notification, $this> */
     public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class);
@@ -120,6 +128,9 @@ class Loan extends Model
     |--------------------------------------------------------------------------
     */
 
+    /** @param Builder<Loan> $query
+     * @return Builder<Loan>
+     */
     public function scopeSearch(
         Builder $query,
         ?string $search
@@ -148,21 +159,22 @@ class Loan extends Model
         });
     }
 
+    /**
+     * @param  Builder<Loan>  $query
+     * @return Builder<Loan>
+     */
     public function scopeIsCustomer(Builder $query): Builder
     {
         return $query->whereIn('status', [
-            LoanStatus::Running,
-            LoanStatus::Finish,
-            LoanStatus::Overdue,
+            LoanStatus::Running->value,
+            LoanStatus::Finish->value,
+            LoanStatus::Overdue->value,
         ]);
     }
 
     public function scopeRunning(Builder $query): Builder
     {
-        return $query->where(
-            'status',
-            LoanStatus::Running
-        );
+        return $query->where('status', LoanStatus::Running->value);
     }
 
     public function scopeCanBePaid(Builder $query): Builder
@@ -199,7 +211,7 @@ class Loan extends Model
             ->running()
             ->canBePaid()
             ->with([
-                'payments' => fn($q) => $q
+                'payments' => fn ($q) => $q
                     ->where(
                         'meeting_id',
                         $meeting->id
@@ -420,24 +432,27 @@ class Loan extends Model
     |--------------------------------------------------------------------------
     */
 
+    /** @return Attribute<float, never> */
     public function totalAmount(): Attribute
     {
         return Attribute::get(
-            fn(): float => (float) $this->amount
+            fn (): float => (float) $this->amount
         );
     }
 
+    /** @return Attribute<float, never> */
     public function totalPaid(): Attribute
     {
         return Attribute::get(
-            fn(): float => (float) $this->payments()->sum('amount')
+            fn (): float => (float) $this->payments()->sum('amount')
         );
     }
 
+    /** @return Attribute<float, never> */
     public function remainingAmount(): Attribute
     {
         return Attribute::get(
-            fn(): float => max(
+            fn (): float => max(
                 0,
                 $this->total_amount - $this->total_paid
             )
@@ -450,52 +465,52 @@ class Loan extends Model
      * scopeForMeeting() sudah memfilter
      * relasi payments berdasarkan meeting.
      */
+    /** @return Attribute<Payment|null, never> */
     public function currentPayment(): Attribute
     {
         return Attribute::get(
-            fn(): ?Payment => $this->payments->first()
+            fn (): ?Payment => $this->payments->first()
         );
     }
 
+    /** @return Attribute<bool, never> */
     public function isPaid(): Attribute
     {
         return Attribute::get(
-            fn(): bool => $this->current_payment !== null
+            fn (): bool => $this->current_payment !== null
         );
     }
 
+    /** @return Attribute<int<1, max>, never> */
     public function nextPaymentCount(): Attribute
     {
         return Attribute::get(
-            fn(): int => ($this->payments_count ?? $this->payments()->count()) + 1
+            fn (): int => ($this->payments_count ?? $this->payments()->count()) + 1
         );
     }
 
+    /** @return Attribute<non-empty-string, never> */
     public function paymentProgress(): Attribute
     {
         return Attribute::get(
-            fn(): string => ($this->payments_count ?? $this->payments()->count())
-                . '/6'
+            fn (): string => ($this->payments_count ?? $this->payments()->count()).'/6'
         );
     }
 
+    /** @return Attribute<bool, never> */
     public function canPay(): Attribute
     {
         return Attribute::get(
-            fn(): bool =>
-            $this->status === LoanStatus::Running
-                && (
-                    $this->payments_count
-                    ?? $this->payments()->count()
-                ) < 6
+            fn (): bool => $this->status === LoanStatus::Running
+                && ($this->payments_count ?? $this->payments()->count()) < 6
         );
     }
 
+    /** @return Attribute<Payment|null, never> */
     public function lastPayment(): Attribute
     {
         return Attribute::get(
-            fn(): ?Payment =>
-            $this->payments()
+            fn (): ?Payment => $this->payments()
                 ->latest('payment_date')
                 ->first()
         );
@@ -530,19 +545,19 @@ class Loan extends Model
     | Payment Status
     |--------------------------------------------------------------------------
     */
+    /** @return Attribute<PaymentStatus|null, never> */
     protected function paymentStatus(): Attribute
     {
         return Attribute::get(
-            fn(): ?PaymentStatus =>
-            $this->current_payment?->status
+            fn (): ?PaymentStatus => $this->current_payment?->status
         );
     }
 
+    /** @return Attribute<bool, never> */
     protected function hasOutstandingOverdue(): Attribute
     {
         return Attribute::get(
-            fn(): bool =>
-            $this->status === LoanStatus::Overdue
+            fn (): bool => $this->status === LoanStatus::Overdue
                 && $this->remaining > 0
         );
     }

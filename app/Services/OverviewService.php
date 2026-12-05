@@ -202,7 +202,7 @@ class OverviewService
 
             $unpaid = $runningLoans
                 ->filter(
-                    fn(Loan $loan) => ! $loan->payments
+                    fn (Loan $loan) => ! $loan->payments
                         ->contains('payment_count', $number)
                 )
                 ->count();
@@ -245,10 +245,10 @@ class OverviewService
             ->with('member')
             ->when(
                 $sort === 'created',
-                fn($query) => $query
+                fn ($query) => $query
                     ->latest('created_at')
                     ->latest('id'),
-                fn($query) => $query
+                fn ($query) => $query
                     ->latest('loan_date')
                     ->latest('id'),
             )
@@ -259,8 +259,8 @@ class OverviewService
                     'type' => 'loan',
                     'title' => __('app.overview.activity.loan_created'),
                     'description' => $loan->member?->name
-                        . ' - '
-                        . $loan->loan_number,
+                        .' - '
+                        .$loan->loan_number,
                     'time' => $sort === 'created'
                         ? $loan->created_at
                         : $loan->loan_date,
@@ -272,10 +272,10 @@ class OverviewService
             ->with('loan.member')
             ->when(
                 $sort === 'created',
-                fn($query) => $query
+                fn ($query) => $query
                     ->latest('created_at')
                     ->latest('id'),
-                fn($query) => $query
+                fn ($query) => $query
                     ->latest('payment_date')
                     ->latest('id'),
             )

@@ -75,7 +75,6 @@ class DatabaseSeeder extends Seeder
             $user->save();
         }
 
-
         /*
         |--------------------------------------------------------------------------
         | Meetings

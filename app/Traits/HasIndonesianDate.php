@@ -6,7 +6,7 @@ use Carbon\Carbon;
 
 trait HasIndonesianDate
 {
-    protected static function bootHasIndonesianDate()
+    protected static function bootHasIndonesianDate(): void
     {
         Carbon::setLocale('id');
     }
@@ -18,7 +18,7 @@ trait HasIndonesianDate
             : 'created_at';
     }
 
-    public function getWaktuLengkapAttribute()
+    public function getWaktuLengkapAttribute(): ?string
     {
         $column = $this->getDateColumn();
 
@@ -27,7 +27,7 @@ trait HasIndonesianDate
             : null;
     }
 
-    public function getWaktuAttribute()
+    public function getWaktuAttribute(): ?string
     {
         $column = $this->getDateColumn();
 
@@ -36,7 +36,7 @@ trait HasIndonesianDate
             : null;
     }
 
-    public function getTanggalJamAttribute()
+    public function getTanggalJamAttribute(): ?string
     {
         $column = $this->getDateColumn();
 
@@ -45,7 +45,7 @@ trait HasIndonesianDate
             : null;
     }
 
-    public function getTanggalAttribute()
+    public function getTanggalAttribute(): ?string
     {
         $column = $this->getDateColumn();
 
@@ -54,7 +54,7 @@ trait HasIndonesianDate
             : null;
     }
 
-    public function getJamAttribute()
+    public function getJamAttribute(): ?string
     {
         $column = $this->getDateColumn();
 

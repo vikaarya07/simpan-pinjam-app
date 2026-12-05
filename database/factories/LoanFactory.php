@@ -22,7 +22,7 @@ class LoanFactory extends Factory
 
         $type = $this->faker->randomElement([
             'loan',
-            'loan_overdue'
+            'loan_overdue',
         ]);
 
         $rate = $type === 'loan_overdue' ? 10 : 5;
@@ -32,7 +32,7 @@ class LoanFactory extends Factory
 
         return [
             'member_id' => Member::factory(),
-            'loan_number' => 'LN-' . now()->format('Ymd') . '-' . str_pad($this->faker->unique()->numberBetween(1, 99999), 5, '0', STR_PAD_LEFT),
+            'loan_number' => 'LN-'.now()->format('Ymd').'-'.str_pad($this->faker->unique()->numberBetween(1, 99999), 5, '0', STR_PAD_LEFT),
             'loan_date' => $this->faker->date(),
             'type' => $type,
             'principal' => $principal,
@@ -42,7 +42,7 @@ class LoanFactory extends Factory
             'remaining' => $amount,
             'status' => $this->faker->randomElement([
                 'running',
-                'finish'
+                'finish',
             ]),
         ];
     }

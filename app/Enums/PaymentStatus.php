@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum PaymentStatus: String
+enum PaymentStatus: string
 {
     case Clear = 'clear';
     case Skip = 'skip';
@@ -14,6 +14,7 @@ enum PaymentStatus: String
             self::Skip => 'Skip',
         };
     }
+
     public function color(): string
     {
         return match ($this) {

@@ -3,18 +3,11 @@
 namespace App\Models;
 
 use App\Enums\NotificationType;
-use App\Models\Loan;
-use App\Models\Meeting;
-use App\Models\Member;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Notification extends Model
 {
-    /** @use HasFactory<\Database\Factories\NotificationFactory> */
-    use HasFactory;
-
     protected $fillable = [
         'member_id',
         'loan_id',
@@ -27,51 +20,40 @@ class Notification extends Model
         'read_at',
     ];
 
-    protected $casts = [
-        'type' => NotificationType::class,
-        'sent_at' => 'datetime',
-        'read_at' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'type' => NotificationType::class,
+            'sent_at' => 'datetime',
+            'read_at' => 'datetime',
+        ];
+    }
 
     /*
     |--------------------------------------------------------------------------
-    | MEMBER
+    | Relationships
     |--------------------------------------------------------------------------
     */
 
+    /** @return BelongsTo<Member, $this> */
     public function member(): BelongsTo
     {
         return $this->belongsTo(Member::class);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | LOAN
-    |--------------------------------------------------------------------------
-    */
-
+    /** @return BelongsTo<Loan, $this> */
     public function loan(): BelongsTo
     {
         return $this->belongsTo(Loan::class);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | PAYMENT
-    |--------------------------------------------------------------------------
-    */
-
+    /** @return BelongsTo<Payment, $this> */
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | MEETING
-    |--------------------------------------------------------------------------
-    */
-
+    /** @return BelongsTo<Meeting, $this> */
     public function meeting(): BelongsTo
     {
         return $this->belongsTo(Meeting::class);
@@ -79,7 +61,7 @@ class Notification extends Model
 
     /*
     |--------------------------------------------------------------------------
-    | READ
+    | Read
     |--------------------------------------------------------------------------
     */
 
@@ -96,7 +78,7 @@ class Notification extends Model
 
     /*
     |--------------------------------------------------------------------------
-    | SENT
+    | Sent
     |--------------------------------------------------------------------------
     */
 
@@ -109,7 +91,7 @@ class Notification extends Model
 
     /*
     |--------------------------------------------------------------------------
-    | HELPERS
+    | Helpers
     |--------------------------------------------------------------------------
     */
 

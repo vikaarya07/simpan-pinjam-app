@@ -19,7 +19,7 @@ class MeetingFactory extends Factory
     {
         return [
             'meeting_date' => fake()->dateTimeBetween('-4 months', 'now'),
-            'place' => fake()->address()
+            'place' => fake()->address(),
         ];
     }
 }

@@ -28,4 +28,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('report/customer', 'pages/report/customer')->name('report.customer');
 });
 
-require __DIR__ . '/settings.php';
+require __DIR__.'/settings.php';

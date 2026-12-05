@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Enums\NotificationType;
-use App\Models\Notification;
 use App\Models\Loan;
+use App\Models\Notification;
 use App\Models\Payment;
 
 class NotificationService
@@ -154,7 +154,7 @@ class NotificationService
     }
 
     //  Payment Reminder
-    public function paymentReminder(Loan $loan, ?int $meetingId = null,): ?Notification
+    public function paymentReminder(Loan $loan, ?int $meetingId = null): ?Notification
     {
         $loan->loadMissing('member');
 
@@ -185,7 +185,7 @@ class NotificationService
             ->where('loan_id', $loan->id)
             ->when(
                 $meetingId,
-                fn($query) => $query->where('meeting_id', $meetingId),
+                fn ($query) => $query->where('meeting_id', $meetingId),
             )
             ->exists();
 
@@ -205,7 +205,7 @@ class NotificationService
         );
     }
 
-    private function paymentReminderMessage(Loan $loan, int $nextPayment,): string
+    private function paymentReminderMessage(Loan $loan, int $nextPayment): string
     {
         $member = $loan->member;
 
@@ -250,7 +250,7 @@ class NotificationService
     }
 
     // Almost Paid Off
-    public function almostPaidOff(Loan $loan, ?int $meetingId = null,): ?Notification
+    public function almostPaidOff(Loan $loan, ?int $meetingId = null): ?Notification
     {
         $loan->loadMissing('member');
 
@@ -280,7 +280,7 @@ class NotificationService
             ->where('loan_id', $loan->id)
             ->when(
                 $meetingId,
-                fn($query) => $query->where('meeting_id', $meetingId),
+                fn ($query) => $query->where('meeting_id', $meetingId),
             )
             ->exists();
 
@@ -300,7 +300,7 @@ class NotificationService
         );
     }
 
-    private function almostPaidOffMessage(Loan $loan, int $nextPayment,): string
+    private function almostPaidOffMessage(Loan $loan, int $nextPayment): string
     {
         $member = $loan->member;
 
@@ -347,7 +347,7 @@ class NotificationService
     }
 
     // Loan Created
-    public function loanOverdueCreated(Loan $loan, ?int $meetingId = null,): Notification
+    public function loanOverdueCreated(Loan $loan, ?int $meetingId = null): Notification
     {
         $loan->loadMissing([
             'member',
@@ -362,6 +362,7 @@ class NotificationService
             meetingId: $meetingId,
         );
     }
+
     public function loanOverdueCreatedMessage(Loan $loan): string
     {
         $member = $loan->member;
@@ -513,23 +514,17 @@ class NotificationService
     private function title(NotificationType $type): string
     {
         return match ($type) {
-            NotificationType::LoanCreated =>
-            __('app.customer_report.notification.messages.loan_created.title'),
+            NotificationType::LoanCreated => __('app.customer_report.notification.messages.loan_created.title'),
 
-            NotificationType::PaymentReceived =>
-            __('app.customer_report.notification.messages.payment_received.title'),
+            NotificationType::PaymentReceived => __('app.customer_report.notification.messages.payment_received.title'),
 
-            NotificationType::PaymentReminder =>
-            __('app.customer_report.notification.messages.payment_reminder.title'),
+            NotificationType::PaymentReminder => __('app.customer_report.notification.messages.payment_reminder.title'),
 
-            NotificationType::AlmostPaidOff =>
-            __('app.customer_report.notification.messages.almost_paid_off.title'),
+            NotificationType::AlmostPaidOff => __('app.customer_report.notification.messages.almost_paid_off.title'),
 
-            NotificationType::LoanOverdueCreated =>
-            __('app.customer_report.notification.messages.loan_overdue_created.title'),
+            NotificationType::LoanOverdueCreated => __('app.customer_report.notification.messages.loan_overdue_created.title'),
 
-            NotificationType::PaidOff =>
-            __('app.customer_report.notification.messages.paid_off.title'),
+            NotificationType::PaidOff => __('app.customer_report.notification.messages.paid_off.title'),
         };
     }
 
@@ -584,6 +579,6 @@ class NotificationService
     //  Money
     private function money(float|int|string|null $amount): string
     {
-        return 'Rp ' . number_format((float) $amount, 0, ',', '.',);
+        return 'Rp '.number_format((float) $amount, 0, ',', '.');
     }
 }

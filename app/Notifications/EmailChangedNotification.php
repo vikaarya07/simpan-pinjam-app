@@ -26,8 +26,8 @@ class EmailChangedNotification extends Notification
         return (new MailMessage)
             ->subject(
                 $this->isOldEmail
-                    ? 'Email Akun Diubah - ' . config('app.name')
-                    : 'Email Akun Berhasil Diperbarui - ' . config('app.name')
+                    ? 'Email Akun Diubah - '.config('app.name')
+                    : 'Email Akun Berhasil Diperbarui - '.config('app.name')
             )
             ->view('emails.email-changed', [
                 'user' => $notifiable,

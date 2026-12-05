@@ -410,8 +410,7 @@ class SavingService
                         + (float) $saving->interest_amount,
                 ],
 
-                SavingType::LoanOverdue =>
-                    $receivable += (float) $saving->interest_amount,
+                SavingType::LoanOverdue => $receivable += (float) $saving->interest_amount,
 
                 SavingType::Installment => [
                     $balance += (float) $saving->debit,

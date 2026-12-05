@@ -90,7 +90,7 @@ class ReportService
                 'loan_interest' => $loans->sum('interest_amount'),
                 'loan_amount' => $loans->sum('amount'),
 
-                //  Payment                                
+                //  Payment
                 'payment_count' => $payments->count(),
                 'payment_amount' => $payments->sum('amount'),
 
@@ -105,11 +105,9 @@ class ReportService
                 'closing_receivable' => $closingReceivable,
 
                 //  Amount = Balance + Receivable
-                'opening_amount' =>
-                $openingBalance + $openingReceivable,
+                'opening_amount' => $openingBalance + $openingReceivable,
 
-                'closing_amount' =>
-                $closingBalance + $closingReceivable,
+                'closing_amount' => $closingBalance + $closingReceivable,
             ],
 
             'loans' => $loans,
