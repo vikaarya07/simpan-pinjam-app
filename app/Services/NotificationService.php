@@ -541,7 +541,7 @@ class NotificationService
             'meeting',
         ]);
 
-        return match ($notification->type) {
+        return match ($notification->getRawOriginal('type')) {
             NotificationType::LoanCreated => $notification->loan
                 ? $this->loanCreatedMessage($notification->loan)
                 : $notification->message,

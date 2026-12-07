@@ -128,7 +128,8 @@ class Loan extends Model
     |--------------------------------------------------------------------------
     */
 
-    /** @param Builder<Loan> $query
+    /**
+     * @param  Builder<Loan>  $query
      * @return Builder<Loan>
      */
     public function scopeSearch(
@@ -138,23 +139,11 @@ class Loan extends Model
         return $query->when($search, function (Builder $query) use ($search) {
             $query->where(function (Builder $query) use ($search) {
                 $query
-                    ->where(
-                        'loan_number',
-                        'like',
-                        "%{$search}%"
-                    )
+                    ->where('loan_number', 'like', "%{$search}%")
                     ->orWhereHas('member', function (Builder $query) use ($search) {
-                        $query->where(
-                            'name',
-                            'like',
-                            "%{$search}%"
-                        );
+                        $query->where('name', 'like', "%{$search}%");
                     })
-                    ->orWhere(
-                        'loan_date',
-                        'like',
-                        "%{$search}%"
-                    );
+                    ->orWhere('loan_date', 'like', "%{$search}%");
             });
         });
     }
@@ -172,20 +161,24 @@ class Loan extends Model
         ]);
     }
 
+    /**
+     * @param  Builder<Loan>  $query
+     * @return Builder<Loan>
+     */
     public function scopeRunning(Builder $query): Builder
     {
         return $query->where('status', LoanStatus::Running->value);
     }
 
+    /**
+     * @param  Builder<Loan>  $query
+     * @return Builder<Loan>
+     */
     public function scopeCanBePaid(Builder $query): Builder
     {
         return $query
             ->withCount('payments')
-            ->having(
-                'payments_count',
-                '<',
-                6
-            );
+            ->having('payments_count', '<', 6);
     }
 
     /*
@@ -203,6 +196,10 @@ class Loan extends Model
     |
     */
 
+    /**
+     * @param  Builder<Loan>  $query
+     * @return Builder<Loan>
+     */
     public function scopeForMeeting(
         Builder $query,
         Meeting $meeting
@@ -211,17 +208,12 @@ class Loan extends Model
             ->running()
             ->canBePaid()
             ->with([
-                'payments' => fn ($q) => $q
-                    ->where(
-                        'meeting_id',
-                        $meeting->id
-                    ),
+                'payments' => fn ($q) => $q->where(
+                    'meeting_id',
+                    $meeting->id
+                ),
             ])
-            ->whereDate(
-                'loan_date',
-                '<',
-                $meeting->meeting_date
-            );
+            ->whereDate('loan_date', '<', $meeting->meeting_date);
     }
 
     /*
@@ -241,9 +233,8 @@ class Loan extends Model
     |--------------------------------------------------------------------------
     */
 
-    public static function getInterestPercent(
-        LoanType $type
-    ): int {
+    public static function getInterestPercent(LoanType $type): int
+    {
         return match ($type) {
             LoanType::Loan => 5,
             LoanType::LoanOverdue => 10,
@@ -259,22 +250,18 @@ class Loan extends Model
     protected static function booted(): void
     {
         static::saving(function (Loan $loan) {
-
             /*
              * Jasa berdasarkan jenis loan.
              */
-            $loan->interest_percent =
-                self::getInterestPercent($loan->type);
+            $loan->interest_percent = self::getInterestPercent($loan->type);
 
             $loan->interest_amount =
                 ($loan->principal * $loan->interest_percent) / 100;
 
-            $loan->amount =
-                $loan->principal + $loan->interest_amount;
+            $loan->amount = $loan->principal + $loan->interest_amount;
 
             /*
-             * Loan baru selalu mulai dari
-             * total amount.
+             * Loan baru selalu mulai dari total amount.
              */
             if (! $loan->exists) {
                 $loan->remaining = $loan->amount;
@@ -297,17 +284,13 @@ class Loan extends Model
              * pencairan uang baru.
              */
             if ($loan->type === LoanType::LoanOverdue) {
-
                 $loan->disbursement = 0;
             } elseif ($loan->previousLoan) {
-
                 $loan->disbursement = max(
                     0,
-                    $loan->principal
-                        - $loan->previousLoan->remaining
+                    $loan->principal - $loan->previousLoan->remaining
                 );
             } else {
-
                 $loan->disbursement = $loan->principal;
             }
         });
@@ -326,9 +309,8 @@ class Loan extends Model
     public function createOverdueLoanIfNeeded(): ?Loan
     {
         /*
-     * Hanya Loan biasa yang dapat
-     * berubah menjadi overdue.
-     */
+         * Hanya Loan biasa yang dapat berubah menjadi overdue.
+         */
         if (
             $this->type !== LoanType::Loan
             || $this->payments()->count() < 6
@@ -338,8 +320,8 @@ class Loan extends Model
         }
 
         /*
-     * Cek apakah overdue sudah dibuat.
-     */
+         * Cek apakah overdue sudah dibuat.
+         */
         $overdueExists = self::query()
             ->where('previous_loan_id', $this->id)
             ->where('type', LoanType::LoanOverdue)
@@ -350,53 +332,36 @@ class Loan extends Model
         }
 
         /*
-     * Tanggal pembuatan Loan Overdue.
-     */
+         * Tanggal pembuatan Loan Overdue.
+         */
         $loanDate = today();
 
         /*
-     * Buat Loan Overdue.
-     */
+         * Buat Loan Overdue.
+         */
         $overdue = self::create([
             'member_id' => $this->member_id,
             'previous_loan_id' => $this->id,
-
             'loan_number' => self::generateLoanNumber($loanDate),
             'loan_date' => $loanDate,
-
             'type' => LoanType::LoanOverdue,
-
-            /*
-         * Pokok overdue = sisa hutang
-         * dari loan sebelumnya.
-         */
             'principal' => $this->remaining,
-
-            /*
-         * Loan overdue menggunakan bunga 10%.
-         */
             'interest_percent' => 10,
-
-            /*
-         * Tidak ada pencairan uang baru.
-         */
             'disbursement' => 0,
-
             'status' => LoanStatus::Running,
         ]);
 
         /*
-     * Loan lama menjadi overdue.
-     */
+         * Loan lama menjadi overdue.
+         */
         $this->update([
             'status' => LoanStatus::Overdue,
         ]);
 
         /*
-     * Catat Loan Overdue ke Saving.
-     */
-        app(SavingService::class)
-            ->recordLoan($overdue);
+         * Catat Loan Overdue ke Saving.
+         */
+        app(SavingService::class)->recordLoan($overdue);
 
         return $overdue;
     }
@@ -406,6 +371,7 @@ class Loan extends Model
     | Loan Number
     |--------------------------------------------------------------------------
     */
+
     public static function generateLoanNumber(Carbon|string $loanDate): string
     {
         $date = Carbon::parse($loanDate);
@@ -459,12 +425,13 @@ class Loan extends Model
         );
     }
 
-    /*
+    /**
      * Payment pada meeting yang sedang dibuka.
      *
-     * scopeForMeeting() sudah memfilter
-     * relasi payments berdasarkan meeting.
+     * scopeForMeeting() sudah memfilter relasi payments
+     * berdasarkan meeting.
      */
+
     /** @return Attribute<Payment|null, never> */
     public function currentPayment(): Attribute
     {
@@ -489,11 +456,14 @@ class Loan extends Model
         );
     }
 
-    /** @return Attribute<non-empty-string, never> */
+    /** @return Attribute<lowercase-string&non-falsy-string, never> */
     public function paymentProgress(): Attribute
     {
         return Attribute::get(
-            fn (): string => ($this->payments_count ?? $this->payments()->count()).'/6'
+            fn (): string => sprintf(
+                '%d/6',
+                $this->payments_count ?? $this->payments()->count()
+            )
         );
     }
 
@@ -545,11 +515,20 @@ class Loan extends Model
     | Payment Status
     |--------------------------------------------------------------------------
     */
+
     /** @return Attribute<PaymentStatus|null, never> */
     protected function paymentStatus(): Attribute
     {
         return Attribute::get(
-            fn (): ?PaymentStatus => $this->current_payment?->status
+            function (): ?PaymentStatus {
+                $status = $this->current_payment?->status;
+
+                if ($status instanceof PaymentStatus) {
+                    return $status;
+                }
+
+                return null;
+            }
         );
     }
 

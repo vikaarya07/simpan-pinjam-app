@@ -16,6 +16,9 @@ class EmailChangedNotification extends Notification
         protected bool $isOldEmail = false,
     ) {}
 
+    /**
+     * @return array<int, string>
+     */
     public function via(object $notifiable): array
     {
         return ['mail'];

@@ -74,7 +74,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         $this->notify(new VerifyEmailNotification);
     }
 
-    public function sendPasswordResetNotification(string $token): void
+    public function sendPasswordResetNotification(mixed $token): void
     {
         $this->notify(new ResetPasswordNotification($token));
     }

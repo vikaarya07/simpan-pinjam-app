@@ -3,8 +3,10 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use InvalidArgumentException;
 
 class ResetPasswordNotification extends Notification
 {
@@ -14,6 +16,9 @@ class ResetPasswordNotification extends Notification
         protected string $token,
     ) {}
 
+    /**
+     * @return array<int, string>
+     */
     public function via(object $notifiable): array
     {
         return ['mail'];
@@ -21,6 +26,12 @@ class ResetPasswordNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
+        if (! $notifiable instanceof CanResetPassword) {
+            throw new InvalidArgumentException(
+                'The notifiable must implement CanResetPassword.',
+            );
+        }
+
         $url = url(route('password.reset', [
             'token' => $this->token,
             'email' => $notifiable->getEmailForPasswordReset(),

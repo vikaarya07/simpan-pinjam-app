@@ -11,7 +11,11 @@ use Carbon\Carbon;
 
 class ReportService
 {
-    //  Monthly Report
+    /**
+     * Monthly Report.
+     *
+     * @return array<string, mixed>
+     */
     public function monthly(int $year, int $month): array
     {
         $start = Carbon::create($year, $month, 1)->startOfMonth();
@@ -53,8 +57,8 @@ class ReportService
             ->orderByDesc('id')
             ->first();
 
-        $openingBalance = $openingSaving?->balance ?? 0;
-        $openingReceivable = $openingSaving?->receivable ?? 0;
+        $openingBalance = $openingSaving->balance ?? 0;
+        $openingReceivable = $openingSaving->receivable ?? 0;
 
         //  Saldo Akhir
         $closingSaving = Saving::query()
@@ -63,8 +67,8 @@ class ReportService
             ->orderByDesc('id')
             ->first();
 
-        $closingBalance = $closingSaving?->balance ?? $openingBalance;
-        $closingReceivable = $closingSaving?->receivable ?? $openingReceivable;
+        $closingBalance = $closingSaving->balance ?? $openingBalance;
+        $closingReceivable = $closingSaving->receivable ?? $openingReceivable;
 
         //  Saving Summary
         $debit = $payments->sum('amount');
@@ -116,7 +120,11 @@ class ReportService
         ];
     }
 
-    //  Customer Report
+    /**
+     * Customer Report.
+     *
+     * @return array<string, mixed>
+     */
     public function customer(Member $customer): array
     {
         $loans = $customer->loans()

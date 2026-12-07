@@ -54,7 +54,6 @@ class LoanPolicy
         }
 
         return $user->role === UserRole::Officer
-            && $loan->user_id !== null
             && (int) $user->id === (int) $loan->user_id;
     }
 
@@ -69,7 +68,6 @@ class LoanPolicy
         }
 
         return $user->role === UserRole::Officer
-            && $loan->user_id !== null
             && (int) $user->id === (int) $loan->user_id;
     }
 }

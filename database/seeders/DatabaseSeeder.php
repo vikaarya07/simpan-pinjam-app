@@ -9,6 +9,7 @@ use App\Models\Saving;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
@@ -30,32 +31,32 @@ class DatabaseSeeder extends Seeder
             [
                 'email' => 'admin@vikaarya07.my.id',
                 'name' => 'Administrator',
-                'role' => UserRole::Admin->value,
+                'role' => UserRole::Admin,
             ],
             [
                 'email' => 'imam.wahid@vikaarya07.my.id',
                 'name' => 'Imam Wahid Ardi Putro',
-                'role' => UserRole::Admin->value,
+                'role' => UserRole::Supervisor,
             ],
             [
                 'email' => 'hanyda.mayana@vikaarya07.my.id',
                 'name' => 'Hanyda Mayana Gata Laguni',
-                'role' => UserRole::Admin->value,
+                'role' => UserRole::Supervisor,
             ],
             [
                 'email' => 'maghfirotul.jannah@vikaarya07.my.id',
                 'name' => 'Maghfirotul Jannah',
-                'role' => UserRole::Officer->value,
+                'role' => UserRole::Officer,
             ],
             [
                 'email' => 'alkahfi.rizky@vikaarya07.my.id',
                 'name' => 'Alkahfi Rizky Maulana Hasbiyanto',
-                'role' => UserRole::Officer->value,
+                'role' => UserRole::Officer,
             ],
             [
                 'email' => 'officer@vikaarya07.my.id',
                 'name' => 'Officer Testing',
-                'role' => UserRole::Officer->value,
+                'role' => UserRole::Officer,
             ],
         ];
 
@@ -69,7 +70,7 @@ class DatabaseSeeder extends Seeder
 
             if (! $user->exists) {
                 $user->password = Hash::make('password');
-                $user->email_verified_at = now();
+                $user->email_verified_at = Carbon::now();
             }
 
             $user->save();

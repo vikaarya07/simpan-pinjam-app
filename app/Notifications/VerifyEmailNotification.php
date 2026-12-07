@@ -3,6 +3,8 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Carbon;
@@ -22,6 +24,8 @@ class VerifyEmailNotification extends Notification
 
     /**
      * Get the notification's delivery channels.
+     *
+     * @return array<int, string>
      */
     public function via(object $notifiable): array
     {
@@ -33,6 +37,15 @@ class VerifyEmailNotification extends Notification
      */
     public function toMail(object $notifiable): MailMessage
     {
+        if (
+            ! $notifiable instanceof MustVerifyEmail
+            || ! $notifiable instanceof Model
+        ) {
+            throw new \InvalidArgumentException(
+                'The notifiable must be an Eloquent model implementing MustVerifyEmail.',
+            );
+        }
+
         $verificationUrl = URL::temporarySignedRoute(
             'verification.verify',
             Carbon::now()->addMinutes(60),

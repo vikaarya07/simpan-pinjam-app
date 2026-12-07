@@ -6,6 +6,7 @@ use App\Enums\SavingType;
 use App\Models\Loan;
 use App\Models\Payment;
 use App\Models\Saving;
+use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
 class SavingService
@@ -136,7 +137,7 @@ class SavingService
 
     public function recordLoan(Loan $loan): void
     {
-        $date = $loan->loan_date->format('Y-m-d');
+        $date = Carbon::parse($loan->loan_date)->format('Y-m-d');
 
         $type = $loan->type->savingType();
 
@@ -247,7 +248,7 @@ class SavingService
 
     public function removeLoan(Loan $loan): void
     {
-        $date = $loan->loan_date->format('Y-m-d');
+        $date = Carbon::parse($loan->loan_date)->format('Y-m-d');
 
         $type = $loan->type->savingType();
 
@@ -287,7 +288,7 @@ class SavingService
 
     public function recordInstallment(Payment $payment): ?Saving
     {
-        $date = $payment->payment_date->format('Y-m-d');
+        $date = Carbon::parse($payment->payment_date)->format('Y-m-d');
 
         $this->syncInstallmentByDate($date);
 
@@ -305,8 +306,8 @@ class SavingService
         Payment $oldPayment,
         Payment $payment
     ): void {
-        $oldDate = $oldPayment->payment_date->format('Y-m-d');
-        $newDate = $payment->payment_date->format('Y-m-d');
+        $oldDate = Carbon::parse($oldPayment->payment_date)->format('Y-m-d');
+        $newDate = Carbon::parse($payment->payment_date)->format('Y-m-d');
 
         // Jika tanggal berubah
         if ($oldDate !== $newDate) {

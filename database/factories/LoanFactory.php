@@ -32,7 +32,12 @@ class LoanFactory extends Factory
 
         return [
             'member_id' => Member::factory(),
-            'loan_number' => 'LN-'.now()->format('Ymd').'-'.str_pad($this->faker->unique()->numberBetween(1, 99999), 5, '0', STR_PAD_LEFT),
+            'loan_number' => 'LN'.now()->format('Ymd').str_pad(
+                (string) $this->faker->unique()->numberBetween(1, 99999),
+                5,
+                '0',
+                STR_PAD_LEFT,
+            ),
             'loan_date' => $this->faker->date(),
             'type' => $type,
             'principal' => $principal,

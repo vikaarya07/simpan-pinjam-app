@@ -10,6 +10,9 @@ use Carbon\Carbon;
 
 class OverviewService
 {
+    /**
+     * @return array<string, mixed>
+     */
     public function get(string $activitySort = 'date'): array
     {
         $today = Carbon::today();
@@ -43,7 +46,9 @@ class OverviewService
     | Financial
     |--------------------------------------------------------------------------
     */
-
+    /**
+     * @return array<string, float>
+     */
     protected function financial(): array
     {
         $saving = Saving::query()
@@ -52,9 +57,9 @@ class OverviewService
             ->first();
 
         return [
-            'balance' => (float) ($saving?->balance ?? 0),
-            'receivable' => (float) ($saving?->receivable ?? 0),
-            'amount' => (float) ($saving?->amount ?? 0),
+            'balance' => (float) ($saving->balance ?? 0),
+            'receivable' => (float) ($saving->receivable ?? 0),
+            'amount' => (float) ($saving->amount ?? 0),
         ];
     }
 
@@ -63,7 +68,9 @@ class OverviewService
     | Members
     |--------------------------------------------------------------------------
     */
-
+    /**
+     * @return array<string, int>
+     */
     protected function members(): array
     {
         $customers = Member::query()
@@ -94,7 +101,9 @@ class OverviewService
     | Loans
     |--------------------------------------------------------------------------
     */
-
+    /**
+     * @return array<string, int|float>
+     */
     protected function loans(): array
     {
         $running = Loan::query()
@@ -134,7 +143,9 @@ class OverviewService
     | Monthly
     |--------------------------------------------------------------------------
     */
-
+    /**
+     * @return array<string, int|float>
+     */
     protected function monthly(
         Carbon $startOfMonth,
         Carbon $endOfMonth,
@@ -165,7 +176,14 @@ class OverviewService
     | Payments
     |--------------------------------------------------------------------------
     */
-
+    /**
+     * @return array<string, int|float|array<int, array{
+     *     number: int,
+     *     clear: int,
+     *     skip: int,
+     *     unpaid: int
+     * }>>
+     */
     protected function payments(): array
     {
         /*
@@ -231,12 +249,15 @@ class OverviewService
         ];
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Recent Activities
-    |--------------------------------------------------------------------------
-    */
-
+    /**
+     * @return list<array{
+     *     type: string,
+     *     title: string,
+     *     description: string,
+     *     time: mixed,
+     *     amount: float
+     * }>
+     */
     protected function activities(
         int $limit = 5,
         string $sort = 'date',
@@ -254,11 +275,11 @@ class OverviewService
             )
             ->limit($limit)
             ->get()
-            ->map(function (Loan $loan) use ($sort) {
+            ->map(function (Loan $loan) use ($sort): array {
                 return [
                     'type' => 'loan',
-                    'title' => __('app.overview.activity.loan_created'),
-                    'description' => $loan->member?->name
+                    'title' => (string) __('app.overview.activity.loan_created'),
+                    'description' => $loan->member->name
                         .' - '
                         .$loan->loan_number,
                     'time' => $sort === 'created'
@@ -281,11 +302,11 @@ class OverviewService
             )
             ->limit($limit)
             ->get()
-            ->map(function (Payment $payment) use ($sort) {
+            ->map(function (Payment $payment) use ($sort): array {
                 return [
                     'type' => 'payment',
-                    'title' => __('app.overview.activity.payment_created'),
-                    'description' => $payment->loan?->member?->name ?? '-',
+                    'title' => (string) __('app.overview.activity.payment_created'),
+                    'description' => $payment->loan?->member->name ?? '-',
                     'time' => $sort === 'created'
                         ? $payment->created_at
                         : $payment->payment_date,
@@ -293,11 +314,22 @@ class OverviewService
                 ];
             });
 
-        return $loans
-            ->concat($payments)
-            ->sortByDesc('time')
-            ->take($limit)
-            ->values()
-            ->all();
+        /** @var list<array{
+         *     type: string,
+         *     title: string,
+         *     description: string,
+         *     time: mixed,
+         *     amount: float
+         * }> $activities
+         */
+        $activities = array_values(
+            $loans
+                ->concat($payments)
+                ->sortByDesc('time')
+                ->take($limit)
+                ->all()
+        );
+
+        return $activities;
     }
 }
