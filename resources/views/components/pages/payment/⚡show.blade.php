@@ -11,6 +11,7 @@ use App\Services\ReportService;
 use App\Services\SavingService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -51,6 +52,16 @@ new class extends Component {
         $this->resetPage();
     }
 
+    #[Computed]
+    public function selectedLoan(): ?Loan
+    {
+        if (!$this->loan_id) {
+            return null;
+        }
+
+        return Loan::with('member')->find($this->loan_id);
+    }
+
     public function create(int $loanId): void
     {
         $this->openPaymentFormCreate(loanId: $loanId, meetingId: $this->meeting->id);
@@ -63,8 +74,7 @@ new class extends Component {
 
         $this->resetForm();
 
-        $this->loan = Loan::findOrFail($loanId);
-
+        $this->loan = Loan::with('member')->findOrFail($loanId);
         $this->paymentMeeting = Meeting::findOrFail($meetingId);
 
         if (!$this->loan->can_pay) {
@@ -135,7 +145,7 @@ new class extends Component {
 
     public function save(): void
     {
-        if (!$this->loan || !$this->loan_id || !$this->meeting_id) {
+        if (!$this->loan_id || !$this->meeting_id) {
             $this->dispatch('swal', icon: 'error', title: 'Gagal', text: 'Data pinjaman atau pertemuan tidak ditemukan.');
 
             return;
@@ -157,9 +167,9 @@ new class extends Component {
             $this->payment = $payment;
             $this->loan = $payment->loan;
         } else {
-            $this->authorize('create', Payment::class);
-
             $loan = Loan::findOrFail($this->loan_id);
+
+            $this->authorize('create', Payment::class);
 
             $this->loan = $loan;
         }
@@ -500,7 +510,6 @@ new class extends Component {
         <div class="pt-2">{{ $loans->links() }}</div>
     @endif
 
-    {{-- Form pembayaran terintegrasi dalam SFC ini. --}}
     <flux:modal wire:model="showFormModal" class="w-sm md:w-3xl" :dismissible="false">
         <form wire:submit="save" class="flex max-h-[85vh] flex-col">
             <div class="shrink-0 pb-5">
@@ -513,26 +522,23 @@ new class extends Component {
             <div class="min-h-0 flex-1 space-y-5 overflow-y-auto px-1 py-2">
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <flux:input :label="__('app.payment.show.meet')" :value="$paymentMeeting?->place" readonly />
-                    <flux:input :label="__('app.payment.show.loan_number')" :value="$loan?->loan_number" readonly />
-                    <flux:input :label="__('app.payment.show.name')" :value="$loan?->member?->name" readonly />
+                    <flux:input :label="__('app.payment.show.loan_number')" :value="$this->selectedLoan?->loan_number"
+                        readonly />
+                    <flux:input :label="__('app.payment.show.name')" :value="$this->selectedLoan?->member?->name"
+                        readonly />
                     <flux:input :label="__('app.payment.show.payment_number')"
-                        :value="$isEdit ? $payment?->payment_count : $loan?->next_payment_count" readonly />
-                    <flux:input :label="__('app.payment.show.amount')" :value="$loan ? idr($loan->amount) : ''"
+                        :value="$isEdit ? $payment?->payment_count : $this->selectedLoan?->next_payment_count"
                         readonly />
-                    <flux:input :label="__('app.payment.show.remaining')" :value="$loan ? idr($loan->remaining) : ''"
-                        readonly />
+                    <flux:input :label="__('app.payment.show.amount')"
+                        :value="$this->selectedLoan ? idr($this->selectedLoan->amount) : ''" readonly />
+                    <flux:input :label="__('app.payment.show.remaining')"
+                        :value="$this->selectedLoan ? idr($this->selectedLoan->remaining) : ''" readonly />
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <flux:input :label="__('app.payment.show.payment_amount')"
                             wire:model.live.debounce.300ms="amountFormatted" placeholder="0" inputmode="numeric" />
-                        @error('amount')
-                            <flux:error name="amount">{{ $message }}</flux:error>
-                        @enderror
-                        @error('amountFormatted')
-                            <flux:error name="amountFormatted">{{ $message }}</flux:error>
-                        @enderror
                     </div>
 
                     <flux:input :label="__('app.payment.show.payment_date')" type="date"

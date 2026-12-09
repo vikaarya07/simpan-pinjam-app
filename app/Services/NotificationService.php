@@ -30,7 +30,6 @@ class NotificationService
         return implode("\n", [
             __('app.customer_report.notification.organization.name'),
             __('app.customer_report.notification.organization.division'),
-            '',
             '━━━━━━━━━━━━━━━━━━',
             '',
             __('app.customer_report.notification.messages.loan_created.title'),
@@ -113,7 +112,6 @@ class NotificationService
         return implode("\n", [
             __('app.customer_report.notification.organization.name'),
             __('app.customer_report.notification.organization.division'),
-            '',
             '━━━━━━━━━━━━━━━━━━',
             '',
             __('app.customer_report.notification.messages.payment_received.title'),
@@ -154,194 +152,6 @@ class NotificationService
         ]);
     }
 
-    //  Payment Reminder
-    public function paymentReminder(Loan $loan, ?int $meetingId = null): ?Notification
-    {
-        $loan->loadMissing('member');
-
-        $nextPayment = $this->nextPaymentNumber($loan);
-
-        /*
-     * Payment Reminder hanya untuk angsuran 1–5.
-     *
-     * Angsuran ke-6 menggunakan Almost Paid Off.
-     */
-        if ($nextPayment > 5) {
-            return null;
-        }
-
-        /*
-     * Jangan kirim reminder jika pinjaman sudah lunas.
-     */
-        if ((float) $loan->remaining <= 0) {
-            return null;
-        }
-
-        /*
-     * Satu reminder untuk satu loan
-     * pada satu meeting.
-     */
-        $alreadyExists = Notification::query()
-            ->where('type', NotificationType::PaymentReminder)
-            ->where('loan_id', $loan->id)
-            ->when(
-                $meetingId,
-                fn ($query) => $query->where('meeting_id', $meetingId),
-            )
-            ->exists();
-
-        if ($alreadyExists) {
-            return null;
-        }
-
-        return $this->create(
-            type: NotificationType::PaymentReminder,
-            memberId: $loan->member_id,
-            message: $this->paymentReminderMessage(
-                loan: $loan,
-                nextPayment: $nextPayment,
-            ),
-            loanId: $loan->id,
-            meetingId: $meetingId,
-        );
-    }
-
-    private function paymentReminderMessage(Loan $loan, int $nextPayment): string
-    {
-        $member = $loan->member;
-
-        return implode("\n", [
-            __('app.customer_report.notification.organization.name'),
-            __('app.customer_report.notification.organization.division'),
-            '',
-            '━━━━━━━━━━━━━━━━━━',
-            '',
-            __('app.customer_report.notification.messages.payment_reminder.title'),
-            '',
-            __('app.customer_report.notification.messages.payment_reminder.greeting', [
-                'name' => $member->name,
-            ]),
-            '',
-            __('app.customer_report.notification.messages.payment_reminder.message'),
-            '',
-            __('app.customer_report.notification.messages.payment_reminder.loan_number', [
-                'value' => $loan->loan_number,
-            ]),
-            __('app.customer_report.notification.messages.payment_reminder.installment', [
-                'value' => $nextPayment,
-            ]),
-            __('app.customer_report.notification.messages.payment_reminder.date', [
-                'value' => Carbon::parse($loan->loan_date)->addWeeks($nextPayment)->format('d-m-Y'),
-            ]),
-            __('app.customer_report.notification.messages.payment_reminder.amount', [
-                'value' => $this->money((float) $loan->amount / 6),
-            ]),
-            __('app.customer_report.notification.messages.payment_reminder.remaining', [
-                'value' => $this->money($loan->remaining),
-            ]),
-            '',
-            __('app.customer_report.notification.messages.payment_reminder.reminder'),
-            '',
-            __('app.customer_report.notification.messages.payment_reminder.thanks'),
-            '',
-            '━━━━━━━━━━━━━━━━━━',
-            __('app.customer_report.notification.messages.automatic_note'),
-            __('app.customer_report.notification.messages.ignore_note'),
-        ]);
-    }
-
-    // Almost Paid Off
-    public function almostPaidOff(Loan $loan, ?int $meetingId = null): ?Notification
-    {
-        $loan->loadMissing('member');
-
-        /*
-     * Almost Paid Off hanya untuk
-     * angsuran berikutnya = 6.
-     */
-        $nextPayment = $this->nextPaymentNumber($loan);
-
-        if ($nextPayment !== 6) {
-            return null;
-        }
-
-        /*
-     * Jika sudah lunas, tidak perlu reminder.
-     */
-        if ((float) $loan->remaining <= 0) {
-            return null;
-        }
-
-        /*
-     * Satu notifikasi Almost Paid Off
-     * untuk satu loan pada satu meeting.
-     */
-        $alreadyExists = Notification::query()
-            ->where('type', NotificationType::AlmostPaidOff)
-            ->where('loan_id', $loan->id)
-            ->when(
-                $meetingId,
-                fn ($query) => $query->where('meeting_id', $meetingId),
-            )
-            ->exists();
-
-        if ($alreadyExists) {
-            return null;
-        }
-
-        return $this->create(
-            type: NotificationType::AlmostPaidOff,
-            memberId: $loan->member_id,
-            message: $this->almostPaidOffMessage(
-                loan: $loan,
-                nextPayment: $nextPayment,
-            ),
-            loanId: $loan->id,
-            meetingId: $meetingId,
-        );
-    }
-
-    private function almostPaidOffMessage(Loan $loan, int $nextPayment): string
-    {
-        $member = $loan->member;
-
-        return implode("\n", [
-            __('app.customer_report.notification.messages.almost_paid_off.title'),
-
-            '',
-
-            __('app.customer_report.notification.messages.almost_paid_off.greeting', [
-                'name' => $member->name,
-            ]),
-
-            '',
-
-            __('app.customer_report.notification.messages.almost_paid_off.message'),
-
-            '',
-
-            __('app.customer_report.notification.messages.almost_paid_off.loan_number', [
-                'value' => $loan->loan_number,
-            ]),
-
-            __('app.customer_report.notification.messages.almost_paid_off.installment', [
-                'value' => $nextPayment,
-            ]),
-
-            __('app.customer_report.notification.messages.almost_paid_off.remaining', [
-                'value' => $this->money($loan->remaining),
-            ]),
-
-            '',
-
-            __('app.customer_report.notification.messages.almost_paid_off.next'),
-
-            '',
-
-            __('app.customer_report.notification.messages.almost_paid_off.thanks'),
-        ]);
-    }
-
     private function nextPaymentNumber(Loan $loan): int
     {
         return ((int) $loan->payments()->max('payment_count')) + 1;
@@ -371,7 +181,6 @@ class NotificationService
         return implode("\n", [
             __('app.customer_report.notification.organization.name'),
             __('app.customer_report.notification.organization.division'),
-            '',
             '━━━━━━━━━━━━━━━━━━',
             '',
             __('app.customer_report.notification.messages.loan_overdue_created.title'),
@@ -458,7 +267,6 @@ class NotificationService
         return implode("\n", [
             __('app.customer_report.notification.organization.name'),
             __('app.customer_report.notification.organization.division'),
-            '',
             '━━━━━━━━━━━━━━━━━━',
             '',
             __('app.customer_report.notification.messages.paid_off.title'),
@@ -534,35 +342,22 @@ class NotificationService
     //   message saat notification pertama kali dibuat.
     public function previewMessage(Notification $notification): string
     {
-        $notification->loadMissing([
+        $notification->load([
             'loan.member',
+            'loan.previousLoan',
             'loan.payments',
             'payment.loan.member',
             'payment.meeting',
             'meeting',
         ]);
 
-        return match ($notification->getRawOriginal('type')) {
+        return match ($notification->type) {
             NotificationType::LoanCreated => $notification->loan
                 ? $this->loanCreatedMessage($notification->loan)
                 : $notification->message,
 
             NotificationType::PaymentReceived => $notification->payment
                 ? $this->paymentReceivedMessage($notification->payment)
-                : $notification->message,
-
-            NotificationType::PaymentReminder => $notification->loan
-                ? $this->paymentReminderMessage(
-                    loan: $notification->loan,
-                    nextPayment: $this->nextPaymentNumber($notification->loan),
-                )
-                : $notification->message,
-
-            NotificationType::AlmostPaidOff => $notification->loan
-                ? $this->almostPaidOffMessage(
-                    loan: $notification->loan,
-                    nextPayment: 6,
-                )
                 : $notification->message,
 
             NotificationType::LoanOverdueCreated => $notification->loan
@@ -580,6 +375,6 @@ class NotificationService
     //  Money
     private function money(float|int|string|null $amount): string
     {
-        return 'Rp '.number_format((float) $amount, 0, ',', '.');
+        return 'Rp ' . number_format((float) $amount, 0, ',', '.');
     }
 }

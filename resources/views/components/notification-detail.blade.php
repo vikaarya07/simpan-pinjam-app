@@ -70,7 +70,6 @@
                 </div>
             </div>
 
-
             {{-- SCROLLABLE CONTENT --}}
             <div class="min-h-0 flex-1 overflow-y-auto py-5">
 
@@ -93,7 +92,7 @@
                         <div class="p-4 sm:p-5">
                             <div class="flex justify-start">
                                 <div
-                                    class="max-w-full wrap-break-words rounded-xl bg-white px-4 py-4
+                                    class="max-w-full wrap-break-words rounded-xl bg-emerald-100 px-4 py-4
                                     shadow-sm dark:bg-zinc-800">
 
                                     <div
@@ -103,8 +102,12 @@
                                     </div>
 
                                     <div class="mt-2 flex justify-end">
-                                        <flux:text class="text-[10px] text-zinc-400">
-                                            {{ $notification->created_at?->format('H:i') ?? '-' }}
+                                        <flux:text class="text-[10px] text-zinc-600">
+                                            @if ($notification->sent_at)
+                                                {{ $notification->sent_at->format('H:i') }} ▫️ Delivered
+                                            @else
+                                                {{ $notification->created_at?->format('H:i') }} ▫️ Sending...
+                                            @endif
                                         </flux:text>
                                     </div>
 
@@ -260,20 +263,16 @@
                     {{ __('app.customer_report.action.close') }}
                 </flux:button>
 
-                @if (!$notification->sent_at)
-
-                    @if ($whatsappUrl)
-                        <flux:button :href="$whatsappUrl" wire:click="markNotificationSent({{ $notification->id }})"
-                            target="_blank" rel="noopener noreferrer" variant="primary"
-                            :icon="$notification->sent_at ? 'arrow-path' : 'chat-bubble-left-right'">
-                            {{ $notification->sent_at ? 'Kirim Ulang' : 'Lanjutkan ke WhatsApp' }}
-                        </flux:button>
-                    @else
-                        <flux:button variant="subtle" disabled>
-                            Nomor atau pesan tidak tersedia
-                        </flux:button>
-                    @endif
-
+                @if ($whatsappUrl)
+                    <flux:button :href="$whatsappUrl" wire:click="markNotificationSent({{ $notification->id }})"
+                        target="_blank" rel="noopener noreferrer" variant="primary"
+                        :icon="$notification->sent_at ? 'arrow-path' : 'chat-bubble-left-right'">
+                        {{ $notification->sent_at ? 'Kirim Ulang' : 'Lanjutkan ke WhatsApp' }}
+                    </flux:button>
+                @else
+                    <flux:button variant="subtle" disabled>
+                        Nomor atau pesan tidak tersedia
+                    </flux:button>
                 @endif
 
             </div>

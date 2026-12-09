@@ -84,23 +84,23 @@ class DatabaseSeeder extends Seeder
 
         $meetings = [
             [
-                'meeting_date' => '2026-10-03 19:30:00',
+                'meeting_date' => '2026-11-07 19:30:00',
                 'place' => 'Room 1',
             ],
             [
-                'meeting_date' => '2026-10-10 19:30:00',
+                'meeting_date' => '2026-11-14 19:30:00',
                 'place' => 'Room 2',
             ],
             [
-                'meeting_date' => '2026-10-17 19:30:00',
+                'meeting_date' => '2026-11-21 19:30:00',
                 'place' => 'Room 3',
             ],
             [
-                'meeting_date' => '2026-10-24 19:30:00',
+                'meeting_date' => '2026-11-28 19:30:00',
                 'place' => 'Room 4',
             ],
             [
-                'meeting_date' => '2026-10-31 19:30:00',
+                'meeting_date' => '2026-12-5 19:30:00',
                 'place' => 'Room 5',
             ],
         ];

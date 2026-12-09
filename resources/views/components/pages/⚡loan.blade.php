@@ -157,11 +157,11 @@ new class extends Component {
 
     public function updatedLoanDate(?string $value): void
     {
-        if ($this->isEdit) {
+        if (!$value) {
             return;
         }
 
-        $this->loan_number = blank($value) ? '' : Loan::generateLoanNumber($value);
+        $this->loan_number = $this->type === LoanType::LoanOverdue->value ? Loan::generateOverdueLoanNumber($value) : Loan::generateLoanNumber($value);
     }
 
     public function updatedMemberId(): void
@@ -194,6 +194,10 @@ new class extends Component {
 
     public function updatedType(): void
     {
+        if (!$this->isEdit && filled($this->loan_date)) {
+            $this->loan_number = $this->type === LoanType::LoanOverdue->value ? Loan::generateOverdueLoanNumber(Loan::generateLoanNumber($this->loan_date)) : Loan::generateLoanNumber($this->loan_date);
+        }
+
         $this->calculateLoan();
     }
 
@@ -342,6 +346,11 @@ new class extends Component {
             $loan = Loan::create($data);
 
             app(SavingService::class)->recordLoan($loan);
+
+            // Hapus notifikasi pinjaman sebelumnya yang sudah digantikan.
+            if ($this->previousLoan) {
+                $this->previousLoan->notifications()->delete();
+            }
 
             return $loan->fresh();
         });

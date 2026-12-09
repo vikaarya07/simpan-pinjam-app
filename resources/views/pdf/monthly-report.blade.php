@@ -66,7 +66,7 @@
         }
 
         .header-title {
-            font-size: 18px;
+            font-size: 16px;
             line-height: 1.2;
             font-weight: bold;
             letter-spacing: 0.8px;
@@ -234,7 +234,7 @@
 
                 <tr>
                     <td class="summary-label">
-                        Credit
+                        Kredit
                     </td>
 
                     <td class="summary-value text-right ">
