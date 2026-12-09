@@ -6,6 +6,7 @@ use App\Enums\NotificationType;
 use App\Models\Loan;
 use App\Models\Notification;
 use App\Models\Payment;
+use Carbon\Carbon;
 
 class NotificationService
 {
@@ -230,10 +231,10 @@ class NotificationService
                 'value' => $nextPayment,
             ]),
             __('app.customer_report.notification.messages.payment_reminder.date', [
-                'value' => $loan->next_payment_date,
+                'value' => Carbon::parse($loan->loan_date)->addWeeks($nextPayment)->format('d-m-Y'),
             ]),
             __('app.customer_report.notification.messages.payment_reminder.amount', [
-                'value' => $loan->installment_amount,
+                'value' => $this->money((float) $loan->amount / 6),
             ]),
             __('app.customer_report.notification.messages.payment_reminder.remaining', [
                 'value' => $this->money($loan->remaining),

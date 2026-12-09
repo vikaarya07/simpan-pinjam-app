@@ -24,6 +24,11 @@ class ResetPasswordNotification extends Notification
         return ['mail'];
     }
 
+    public function token(): string
+    {
+        return $this->token;
+    }
+
     public function toMail(object $notifiable): MailMessage
     {
         if (! $notifiable instanceof CanResetPassword) {
