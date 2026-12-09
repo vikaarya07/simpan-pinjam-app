@@ -6,7 +6,6 @@ use App\Enums\NotificationType;
 use App\Models\Loan;
 use App\Models\Notification;
 use App\Models\Payment;
-use Carbon\Carbon;
 
 class NotificationService
 {
@@ -150,11 +149,6 @@ class NotificationService
             __('app.customer_report.notification.messages.automatic_note'),
             __('app.customer_report.notification.messages.ignore_note'),
         ]);
-    }
-
-    private function nextPaymentNumber(Loan $loan): int
-    {
-        return ((int) $loan->payments()->max('payment_count')) + 1;
     }
 
     // Loan Created
@@ -351,7 +345,15 @@ class NotificationService
             'meeting',
         ]);
 
-        return match ($notification->type) {
+        $type = NotificationType::tryFrom(
+            (string) $notification->getRawOriginal('type')
+        );
+
+        if ($type === null) {
+            return $notification->message;
+        }
+
+        return match ($type) {
             NotificationType::LoanCreated => $notification->loan
                 ? $this->loanCreatedMessage($notification->loan)
                 : $notification->message,
@@ -375,6 +377,6 @@ class NotificationService
     //  Money
     private function money(float|int|string|null $amount): string
     {
-        return 'Rp ' . number_format((float) $amount, 0, ',', '.');
+        return 'Rp '.number_format((float) $amount, 0, ',', '.');
     }
 }

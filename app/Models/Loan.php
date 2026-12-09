@@ -4,10 +4,8 @@ namespace App\Models;
 
 use App\Enums\LoanStatus;
 use App\Enums\LoanType;
-use App\Enums\PaymentStatus;
 use App\Enums\NotificationType;
-use App\Models\Notification;
-use App\Models\Payment;
+use App\Enums\PaymentStatus;
 use App\Services\NotificationService;
 use App\Services\SavingService;
 use App\Traits\HasIndonesianDate;
@@ -212,7 +210,7 @@ class Loan extends Model
             ->running()
             ->canBePaid()
             ->with([
-                'payments' => fn($q) => $q->where(
+                'payments' => fn ($q) => $q->where(
                     'meeting_id',
                     $meeting->id
                 ),
@@ -394,29 +392,30 @@ class Loan extends Model
         Carbon|string $loanDate
     ): string {
         $date = Carbon::parse($loanDate)->format('Ymd');
-        $prefix = 'LN' . $date;
+        $prefix = 'LN'.$date;
 
         $lastSequence = self::query()
-            ->where('loan_number', 'like', $prefix . '%')
+            ->where('loan_number', 'like', $prefix.'%')
             ->pluck('loan_number')
             ->map(
-                fn(string $number): int =>
-                preg_match('/^LN' . $date . '(\d+)$/', $number, $matches)
+                fn (string $number): int => preg_match('/^LN'.$date.'(\d+)$/', $number, $matches)
                     ? (int) $matches[1]
                     : 0
             )
             ->max() ?? 0;
 
-        return $prefix . sprintf('%03d', $lastSequence + 1);
+        return $prefix.sprintf('%03d', $lastSequence + 1);
     }
 
     public static function generateOverdueLoanNumber(?string $date = null): string
     {
-        $date = $date ?? now()->toDateString();
-        $prefix = 'OVD' . date('Ymd', strtotime($date));
+        $date = Carbon::parse($date ?? now()->toDateString())
+            ->format('Ymd');
+
+        $prefix = 'OVD'.$date;
 
         $lastNumber = self::query()
-            ->where('loan_number', 'like', $prefix . '%')
+            ->where('loan_number', 'like', $prefix.'%')
             ->orderByDesc('loan_number')
             ->value('loan_number');
 
@@ -424,7 +423,7 @@ class Loan extends Model
             ? ((int) substr($lastNumber, -3)) + 1
             : 1;
 
-        return $prefix . str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
     }
 
     /*
@@ -437,7 +436,7 @@ class Loan extends Model
     public function totalAmount(): Attribute
     {
         return Attribute::get(
-            fn(): float => (float) $this->amount
+            fn (): float => (float) $this->amount
         );
     }
 
@@ -445,7 +444,7 @@ class Loan extends Model
     public function totalPaid(): Attribute
     {
         return Attribute::get(
-            fn(): float => (float) $this->payments()->sum('amount')
+            fn (): float => (float) $this->payments()->sum('amount')
         );
     }
 
@@ -453,7 +452,7 @@ class Loan extends Model
     public function remainingAmount(): Attribute
     {
         return Attribute::get(
-            fn(): float => max(
+            fn (): float => max(
                 0,
                 $this->total_amount - $this->total_paid
             )
@@ -471,7 +470,7 @@ class Loan extends Model
     public function currentPayment(): Attribute
     {
         return Attribute::get(
-            fn(): ?Payment => $this->payments->first()
+            fn (): ?Payment => $this->payments->first()
         );
     }
 
@@ -479,7 +478,7 @@ class Loan extends Model
     public function isPaid(): Attribute
     {
         return Attribute::get(
-            fn(): bool => $this->current_payment !== null
+            fn (): bool => $this->current_payment !== null
         );
     }
 
@@ -487,7 +486,7 @@ class Loan extends Model
     public function nextPaymentCount(): Attribute
     {
         return Attribute::get(
-            fn(): int => ($this->payments_count ?? $this->payments()->count()) + 1
+            fn (): int => ($this->payments_count ?? $this->payments()->count()) + 1
         );
     }
 
@@ -495,7 +494,7 @@ class Loan extends Model
     public function paymentProgress(): Attribute
     {
         return Attribute::get(
-            fn(): string => sprintf(
+            fn (): string => sprintf(
                 '%d/6',
                 $this->payments_count ?? $this->payments()->count()
             )
@@ -506,7 +505,7 @@ class Loan extends Model
     public function canPay(): Attribute
     {
         return Attribute::get(
-            fn(): bool => $this->status === LoanStatus::Running
+            fn (): bool => $this->status === LoanStatus::Running
                 && ($this->payments_count ?? $this->payments()->count()) < 6
         );
     }
@@ -515,7 +514,7 @@ class Loan extends Model
     public function lastPayment(): Attribute
     {
         return Attribute::get(
-            fn(): ?Payment => $this->payments()
+            fn (): ?Payment => $this->payments()
                 ->latest('payment_date')
                 ->first()
         );
@@ -571,7 +570,7 @@ class Loan extends Model
     protected function hasOutstandingOverdue(): Attribute
     {
         return Attribute::get(
-            fn(): bool => $this->status === LoanStatus::Overdue
+            fn (): bool => $this->status === LoanStatus::Overdue
                 && $this->remaining > 0
         );
     }
