@@ -26,10 +26,10 @@ test('security settings page can be rendered', function () {
 
     $response->assertOk();
 
-    $response->assertSee('Passkeys');
-    $response->assertSee('Belum ada passkey');
-    $response->assertSee('Autentikasi dua faktor');
-    $response->assertSee('Aktifkan 2FA');
+    $response->assertSee(__('app.security.passkeys'));
+    $response->assertSee(__('app.security.no_passkeys'));
+    $response->assertSee(__('app.security.two_factor'));
+    $response->assertSee(__('app.security.enable_2fa'));
 });
 
 test('security settings page requires password confirmation when enabled', function () {
